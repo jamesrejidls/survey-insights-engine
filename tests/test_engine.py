@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 from survey_engine import stats                                   # noqa: E402
 from survey_engine.cleaning import clean                          # noqa: E402
 from survey_engine.loader import load_survey                      # noqa: E402
-from survey_engine.question_types import detect_questions, parse_number  # noqa: E402
+from survey_engine.question_types import detect_questions, match_scale, parse_number  # noqa: E402
 
 DATA = ROOT / "data" / "simulated_pharma_benchmark.csv"
 
@@ -113,3 +113,8 @@ def test_company_is_not_tested_against_its_own_size_tier(prepared):
     company = next(r for r in stats.analyse(cleaned.data, questions, "Q2") if r.code == "Q1")
     assert not company.significant and not company.flags
     assert company.note.startswith("Not tested")
+
+
+def test_scales_with_a_neutral_midpoint_are_recognised():
+    answers = pd.Series(["Strongly Disagree", "Neutral", "Agree", "Strongly Agree"])
+    assert match_scale(answers) == ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"]

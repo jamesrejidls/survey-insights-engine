@@ -15,6 +15,7 @@ level are adjusted with the Benjamini-Hochberg false discovery rate procedure.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -89,7 +90,9 @@ class QuestionResult:
 
 def short_label(text: str) -> str:
     """'How satisfied are you ...? - CRM system' -> 'CRM system'."""
-    return text.rsplit(" - ", 1)[-1].strip() if " - " in text else text.strip()
+    label = text.rsplit(" - ", 1)[-1] if " - " in text else text
+    label = re.sub(r"\(select all[^)]*\)", "", label, flags=re.I)
+    return label.strip().rstrip("?:.").strip() or text
 
 
 def segment_candidates(questions: list[Question], data: pd.DataFrame) -> list[str]:

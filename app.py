@@ -30,7 +30,7 @@ def prepare(raw: bytes, filename: str, drop_straightliners: bool, drop_speeders:
     return survey, cleaned, detect_questions(cleaned.data, survey.question_text)
 
 
-@st.cache_data(max_entries=5, show_spinner="Analysing responses...")
+@st.cache_data(max_entries=5, show_spinner="Analysing responses (Gemini can take a minute or two)...")
 def analyse(raw: bytes, filename: str, config: dict):
     return run(load_survey(raw, filename), Config(**config))
 
@@ -224,6 +224,9 @@ with benchmark:
 with comments:
     if not analysis.texts:
         st.info("No open-text question with enough answers was found.")
+    if use_gemini and any(t.note for t in analysis.texts):
+        # The fallback result is cached, so offer a way to try the API again.
+        st.button("Try Gemini again", icon=":material/refresh:", on_click=analyse.clear)
     for text in analysis.texts:
         st.subheader(text.question)
         st.caption(f"{len(text.answers)} answers. Method: {text.method}.")

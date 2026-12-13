@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 DEFAULT_MODEL = "gemini-3.8-flash"
 BATCH = 150
+ATTEMPTS = 3
+TIMEOUT_MS = 90_000
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 
@@ -23,21 +26,32 @@ def api_key() -> str:
 
 
 def _ask(client, model: str, prompt: str) -> dict:
-    from google.genai import types
+    """One JSON request, retried when Google is busy or the reply is not valid JSON."""
+    from google.genai import errors, types
 
-    response = client.models.generate_content(
-        model=model, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.1))
-    return json.loads(response.text)
+    config = types.GenerateContentConfig(response_mime_type="application/json", temperature=0.1)
+    if model.startswith("gemini-3"):    # labelling is simple; long "thinking" only adds delay
+        config.thinking_config = types.ThinkingConfig(thinking_level="low")
+
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            response = client.models.generate_content(model=model, contents=prompt, config=config)
+            return json.loads(response.text)
+        except (errors.ServerError, json.JSONDecodeError):
+            if attempt == ATTEMPTS:
+                raise
+            time.sleep(5 * attempt)
 
 
 def analyse_answers(question: str, answers: list[str], n_themes: int | None = None) -> list[dict]:
     """Return one {"theme", "sentiment"} dict per answer, in the same order."""
     from google import genai
+    from google.genai import types
 
     if not api_key():
         raise RuntimeError("No GEMINI_API_KEY is set.")
-    client = genai.Client(api_key=api_key())
+    client = genai.Client(api_key=api_key(),
+                          http_options=types.HttpOptions(timeout=TIMEOUT_MS))
     model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
 
     wanted = f"exactly {n_themes}" if n_themes else "between 3 and 8"

@@ -117,3 +117,15 @@ def test_app_runs_with_demo_data_and_setting_changes():
     for code in ("Q1", "Q9", "Q7"):
         next(s for s in app.selectbox if s.label == "Question").select(code).run()
         assert not app.exception, code
+
+
+def test_gemini_retries_a_malformed_reply(monkeypatch):
+    replies = iter(['{"themes": [', '{"themes": ["Data"]}'])
+
+    class Models:
+        def generate_content(self, **request):
+            return type("Reply", (), {"text": next(replies)})()
+
+    monkeypatch.setattr(gemini.time, "sleep", lambda seconds: None)
+    client = type("Client", (), {"models": Models()})()
+    assert gemini._ask(client, gemini.DEFAULT_MODEL, "prompt") == {"themes": ["Data"]}

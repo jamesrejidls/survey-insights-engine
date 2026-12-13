@@ -51,6 +51,8 @@ The app works fully without this. To enable it:
 `.env` is ignored by git. With the switch on, open-text answers (no IDs or other
 columns) are sent to Google. Do not send confidential data on a free-tier key.
 If a call fails, the app says so and shows the local analysis.
+Expect about 3 minutes for the demo data, and theme names can differ a little
+between runs.
 
 ## How it works
 

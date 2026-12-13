@@ -94,16 +94,37 @@ file -> loader -> cleaning -> question_types -> stats --------+-> report_pptx
 - **Spreadsheet safety:** a comment starting with `=` is stored as text, never
   as a formula.
 
-## Power BI
+## Power BI dashboard
 
-In Power BI Desktop, load the sheets `PBI_Respondents` and `PBI_Responses` from
-the Excel report, relate them on `RespondentId`, and add:
+[dashboard/survey_dashboard.pbix](dashboard/survey_dashboard.pbix) is built on
+the simulated data.
+
+**Overview:** top-2-box by company size, with filters for function and therapy area.
+
+![Power BI overview page: top-2-box by company size for eight rating questions, 301 respondents, simulated data](dashboard/overview.png)
+
+**Companies and outsourcing** (simulated data):
+
+![Power BI second page: omnichannel satisfaction by company, and outsourced activities by company size, simulated data](dashboard/companies.png)
+
+To build it from your own report:
+
+1. In Power BI Desktop, load the sheets `PBI_Respondents` and `PBI_Responses`
+   from the Excel report.
+2. If columns show as `Column1`, `Column2`, open **Transform data** and choose
+   **Use First Row as Headers**.
+3. Relate the tables on `RespondentId` (one respondent to many responses).
+4. Add the measures:
 
 ```
-Top-2-box % = AVERAGE(PBI_Responses[Top2Box])
+Top2Box % = AVERAGE(PBI_Responses[Top2Box])
+Respondents = COUNTROWS(PBI_Respondents)
+Selection % = DIVIDE(DISTINCTCOUNT(PBI_Responses[RespondentId]),
+    CALCULATE(DISTINCTCOUNT(PBI_Responses[RespondentId]), ALL(PBI_Responses[Answer])))
 ```
 
-Use `Item` as the axis and any respondent column as the legend.
+Significance testing is done in Python; the dashboard shows the results only as
+percentages.
 
 ## Limitations
 

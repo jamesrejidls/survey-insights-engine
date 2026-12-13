@@ -1,0 +1,11 @@
+[server]
+# Only this computer can reach the app; survey data should not be on the network.
+address = "localhost"
+maxUploadSize = 50
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#007c89"

@@ -1,0 +1,11 @@
+streamlit
+pandas
+numpy
+scipy
+scikit-learn
+python-pptx
+openpyxl
+vaderSentiment
+google-genai
+python-dotenv
+pytest

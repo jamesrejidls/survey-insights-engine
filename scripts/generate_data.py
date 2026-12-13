@@ -109,7 +109,7 @@ def sentence(rng: random.Random, pool: dict[str, list[str]], weights: dict[str, 
     opener = rng.choice(OPENERS)
     body = rng.choice(pool[theme])
     if opener:  # lower-case the first word unless it is an acronym
-        body = body if body[:2].isupper() else body[0].lower() + body[1:]
+        body = body if body[1:2].isupper() else body[0].lower() + body[1:]
     return f"{opener}{body}{rng.choice(TAILS)}."
 
 
